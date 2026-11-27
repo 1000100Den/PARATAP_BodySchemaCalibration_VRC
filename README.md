@@ -1,0 +1,2 @@
+# PARATAP_BodySchemaCalibration_VRC
+身体図式キャリブレーションのVRChatアバター、ワールドへの実装を目標としたプロジェクト
