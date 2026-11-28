@@ -24,5 +24,9 @@ namespace PARATAP.BodySchemaCalibration
         [Header("末端の大きさ補償")]
         [Tooltip("有効にすると、前腕の伸縮に対して手、下腿の伸縮に対して足の大きさが変わらないよう補償する")]
         public bool compensateEndSize = true;
+
+        [Header("ワールド駆動モード（検証C-0）")]
+        [Tooltip("有効にすると、右前腕にワールド側 Contact Sender から駆動するための Receiver とワールド駆動レイヤー、確認用インジケーターを生成する。右前腕が無効な場合は生成されない")]
+        public bool enableWorldDrive = false;
     }
 }

@@ -27,13 +27,20 @@
 - 依存ライブラリの判断：AnimatorController の構築は UnityEditor.Animations の標準 API で手書きし、MA コンポーネントも AddComponent とフィールド設定で直接生成する。外部ライブラリ（AnimatorAsCode 等）への依存は追加しない。
 - プラグインの実行フェーズと MA との順序（MA のマージ処理より前に当プラグインの生成が終わること）は、使用する NDMF／MA のバージョンに合わせて実装開始時に確認する。
 
-## 3. Contact Receiver の生成（ワールド駆動モード用）
+## 3. Contact Receiver の生成（ワールド駆動モード用）→ フィールド名を確認済み（2026-11-28）
 
-- 型：`VRC.SDK3.Dynamics.Contact.Components.VRCContactReceiver`。調査05で確認した通り、パラメータ名・Receiver Type（Proximity）・Collision Tags・Local Only 等を設定して生成する。フィールド名の詳細は実装開始時に SDK の実物で確認する（未確認事項として残す）。
+- 型：`VRC.SDK3.Dynamics.Contact.Components.VRCContactReceiver`。基底型 `ContactReceiver` と `ContactBase` は `VRC.Dynamics` 名前空間（VRC.Dynamics.dll）。
+- フィールド名は、現行 SDK で動作している公開実装（VRCFury の HapticContactsService、Modular Avatar／Avatar Optimizer のテストコード）で照合した：
+  - `parameter`（string）、`receiverType`（`ContactReceiver.ReceiverType`：Constant／OnEnter／Proximity）、`collisionTags`（`List<string>`、代入・Add とも可）
+  - `shapeType`（`ContactBase.ShapeType`：Sphere／Capsule／Box）、`radius`／`height`／`size`、`position`（形状オフセット）、`rotation`
+  - `allowSelf`／`allowOthers`／`localOnly`（いずれも bool）
+  - `advancedParameters`（`ContactReceiver.AdvancedParameter` フラグ列挙。`SenderType`＝1、`SenderLocalPosition`、`SenderLossyScale`、`SenderVelocity` 等）。`{parameter}_SenderType` のサフィックスは定数 `ContactReceiver.PARAM_SENDER_TYPE`＝`"_SenderType"`。
+- 注意：Avatar Optimizer は `advancedParameters` の利用を SDK バージョン条件（#if）で囲っているため、SDK 3.10.6 で当該フィールドが使えるかはコンパイルで最終確認する。エラーが出た場合は SerializedObject 経由等の代替に切り替える。
+- ワールド側 Sender はコード生成せず、シーン上で手動設定する（手順書で指定）。
 
 ## 4. 実装開始時に実物で確認する事項（残り）
 
-1. VRCScaleConstraint の Freeze Scale Axes のプロパティ名とデフォルト値。
-2. VRCContactReceiver／VRCContactSender のフィールド名（parameter、receiverType、collisionTags、allowSelf／allowOthers／localOnly 等）。
-3. NDMF プラグインの登録方法と MA に対する実行順序（プロジェクト内の NDMF／MA バージョンで確認）。
-4. MA コンポーネント各フィールドの正確な名前（ModularAvatarMergeAnimator の animator／layerType／pathMode／matchAvatarWriteDefaults、MenuItem の control／parameter 等）。
+1. VRCScaleConstraint の Freeze Scale Axes のプロパティ名とデフォルト値（初版では触らない方針で確定し、実測でも問題なし）。
+2. ~~VRCContactReceiver／VRCContactSender のフィールド名~~ → 第3節で確認済み（2026-11-28）。`advancedParameters` も SDK 3.10.6 でコンパイルでき、Receiver の生成ログが期待値通り出ることを本人の Gesture Manager ビルドで確認済み（2026-11-28）。
+3. NDMF プラグインの登録方法と MA に対する実行順序（検証B初版で確認済み：`InPhase(BuildPhase.Generating).BeforePlugin("nadena.dev.modular-avatar")`）。
+4. MA コンポーネント各フィールドの正確な名前（検証B初版のイテレーションで確認済み：`MenuSource`／`SubmenuSource`、Radial は Rotation のみにパラメータ指定、等）。
